@@ -8,20 +8,18 @@ The calculations will need to account for the roll, pitch, and yaw of the ship i
 
 The ship itself is likely to be moving forward, as well as roll, pitch, and yawing in the water.  The roll, pitch and yaw will need to be accounted for because each of these will change the relative angles of the receiver, compared to the deck of the ship.  The ship isn't very fast, so it's location can be averaged out over several GPS readings, to improve accuracy.
 
-Laptop algorithm:
+Laptop tasks:
 ***
 
-Find RXCoords by averaging GPS values over several seconds.
-Find TXCoords by listening for a GPS packet from the payload.
+Use a GUI to select between several reception sources.  Different sources will have different connection characteristics such as polling frequency and reception source.  A manual input option will also be useful.
 
-yaw = findYaw( RXCoords, TXCoords ):
+Once an input source has been selected, watch that source for new GPS signals and send a signal via serial message to the arduino, with the target coordinates.
 
-pitch = findPitch( RXCoords, TXCoords ):
-  
-moveArray( yaw, pitch ):
-  Send a move command with yaw and pitch to the arduino.
-
-Arduino algorithm:
+Arduino tasks:
 ***
 
-Move array to 
+Listen to serial input from the PC, which will contain GPS coordinates of the target.
+
+Poll the GPS shield every 3 seconds for the current ship station location (and speed?).  If unavailable, use old info.
+
+Poll the BN055 IMU every x milliseconds for the current angle and compass heading.  Feed this info into a PID routine to constantly adjust the two stepper motors.
